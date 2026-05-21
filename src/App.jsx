@@ -68,6 +68,7 @@ export default function App() {
   const [url, setUrl] = useState('https://jsonplaceholder.typicode.com/posts/1');
   const [method, setMethod] = useState('GET');
   const [body, setBody] = useState('');
+  const [headers, setHeaders] = useState([{ key: 'Content-Type', value: 'application/json' }]);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -80,9 +81,27 @@ export default function App() {
 
     try {
       const options = { method };
-      if (method === 'POST' && body.trim()) {
-        options.headers = { 'Content-Type': 'application/json' };
-        options.body = body;
+      if (method === 'POST') {
+        const headerEntries = headers
+          .filter((header) => header.key.trim())
+          .reduce((acc, { key, value }) => {
+            acc[key] = value;
+            return acc;
+          }, {});
+
+        if (body.trim()) {
+          const hasContentType = Object.keys(headerEntries).some(
+            (name) => name.toLowerCase() === 'content-type'
+          );
+          if (!hasContentType) {
+            headerEntries['Content-Type'] = 'application/json';
+          }
+          options.body = body;
+        }
+
+        if (Object.keys(headerEntries).length > 0) {
+          options.headers = headerEntries;
+        }
       }
 
       const response = await fetch(url, options);
@@ -138,15 +157,62 @@ export default function App() {
         </div>
 
         {method === 'POST' && (
-          <label>
-            Request body (JSON)
-            <textarea
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              placeholder='{"name":"value"}'
-              rows="6"
-            />
-          </label>
+          <>
+            <div className="headers-panel">
+              <div className="panel-header">
+                <span>Headers</span>
+                <button
+                  type="button"
+                  className="add-header"
+                  onClick={() => setHeaders([...headers, { key: '', value: '' }])}
+                >
+                  + Add header
+                </button>
+              </div>
+              {headers.map((header, index) => (
+                <div className="header-row" key={index}>
+                  <input
+                    value={header.key}
+                    onChange={(event) => {
+                      const next = [...headers];
+                      next[index].key = event.target.value;
+                      setHeaders(next);
+                    }}
+                    placeholder="Header name"
+                  />
+                  <input
+                    value={header.value}
+                    onChange={(event) => {
+                      const next = [...headers];
+                      next[index].value = event.target.value;
+                      setHeaders(next);
+                    }}
+                    placeholder="Header value"
+                  />
+                  <button
+                    type="button"
+                    className="remove-header"
+                    onClick={() => {
+                      const next = headers.filter((_, i) => i !== index);
+                      setHeaders(next);
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <label>
+              Request body (JSON)
+              <textarea
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                placeholder='{"name":"value"}'
+                rows="6"
+              />
+            </label>
+          </>
         )}
 
         <button type="submit" disabled={loading}>

@@ -61,6 +61,52 @@ p {
   color: #0f172a;
 }
 
+.headers-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  background: #f8fafc;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.header-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr auto;
+  gap: 10px;
+}
+
+.header-row input {
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: white;
+}
+
+.add-header,
+.remove-header {
+  border: none;
+  border-radius: 14px;
+  padding: 12px 16px;
+  cursor: pointer;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.add-header:hover,
+.remove-header:hover {
+  background: #c7d2fe;
+}
+
 .api-form input[type='url'],
 .api-form textarea {
   border: 1px solid #d1d5db;
