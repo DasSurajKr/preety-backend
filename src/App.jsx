@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 const isImageKey = (key) => /image(url)?$/i.test(key);
-const isImageValue = (value) => typeof value === 'string' && /(https?:\/\/.*\.(png|jpe?g|gif|webp|bmp|svg)|data:image\/)/i.test(value);
+const isImageValue = (value) => typeof value === 'string' && /^(https?:\/\/|data:image\/)/i.test(value);
 
 function JsonCard({ data, label }) {
   if (data === null || data === undefined) {
